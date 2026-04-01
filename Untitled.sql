@@ -1,0 +1,32 @@
+
+remove @PEG_CUS.PUBLIC.PEG_TEST;
+
+list @PEG_CUS.PUBLIC.PEG_TEST;
+select * from PEG_CUS.PUBLIC.EE_TABLE
+
+COPY INTO PEG_CUS.PUBLIC.MAIN_TEST FROM @PEG_CUS.PUBLIC.PEG_TEST/SNP87_MAIN.xls
+FILE_FORMAT = (FORMAT_NAME = my_tsv_format);
+SELECT * FROM PEG_CUS.PUBLIC.MAIN_TEST WHERE PRODUCT_NUMBER='62222546' LIMIT 10
+create or replace TABLE PEG_CUS.PUBLIC.MAIN_TEST (
+	ORDER_SKU VARCHAR(2000),
+	PRODUCT_NUMBER VARCHAR(2000),
+	PRODUCT_DESCRIPTION VARCHAR(2000),
+	LOCATION VARCHAR(2000),
+	SORT VARCHAR(2000),
+	INFOOBJECT VARCHAR(2000),
+	ROW_TEXT VARCHAR(2000),
+	START_DATE VARCHAR(2000),
+	END_DATE VARCHAR(2000),
+	QUANTITY VARCHAR(2000),
+	BASE_UNIT_OF_MEASURE VARCHAR(2000),
+    BASE_UNIT_OF_MEASURE_1 VARCHAR(2000)
+);
+
+use database PEG_CUS
+CREATE OR REPLACE FILE FORMAT my_tsv_format
+    TYPE = 'CSV' -- Snowflake uses TYPE = 'CSV' for all delimited files
+    FIELD_DELIMITER = '\\t' -- Specifies the tab character
+    RECORD_DELIMITER = '\\n' -- Specifies the newline character (default, but good practice)
+    SKIP_HEADER = 1 -- Optional: Skips the header row if your file has one
+    -- Other optional parameters as needed
+;

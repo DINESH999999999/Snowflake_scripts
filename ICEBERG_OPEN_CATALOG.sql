@@ -1,0 +1,136 @@
+DESC EXTERNAL VOLUME FIVETRAN_GLUE_ICEBERG_EXTERNAL_VOLUME
+
+-- Replace the name with your actual integration name
+SELECT SYSTEM$VERIFY_CATALOG_INTEGRATION('SNOWFLAKE_OPEN_CATALOG');
+
+SHOW CATALOG INTEGRATIONS;
+
+-- Use this to see the properties of your bridge to Open Catalog
+DESCRIBE CATALOG INTEGRATION SNOWFLAKE_OPEN_CATALOG;
+
+CREATE OR REPLACE CATALOG INTEGRATION SNOWFLAKE_OPEN_CATALOG
+  CATALOG_SOURCE = POLARIS
+  TABLE_FORMAT = ICEBERG
+  REST_CONFIG = (
+    CATALOG_URI = 'https://xw85360.ap-south-1.aws.snowflakecomputing.com/polaris/api/catalog'
+    CATALOG_NAME = 'SNOWFLAKE_OPEN_CATALOG'
+  )
+  REST_AUTHENTICATION = (
+    TYPE = OAUTH
+    OAUTH_CLIENT_ID = '9RIayY+lz45R+q+Lhl1vg2KJZ1M='
+    OAUTH_CLIENT_SECRET = 'PScCcz2BOf4tcxsqjpFSCi7FaK539x73n1aXLxVSokI='
+    OAUTH_ALLOWED_SCOPES = ('PRINCIPAL_ROLE:ALL')
+  )
+  ENABLED = TRUE;
+
+  ----
+
+
+  CREATE OR REPLACE EXTERNAL VOLUME SNOWFLAKE_ICEBERG_EXTERNAL_VOLUME
+  STORAGE_LOCATIONS =
+    (
+      (
+        NAME = 'FIVETRAN_GLUE_ICEBERG_EXTERNAL_VOLUME'
+        STORAGE_PROVIDER = 'S3'
+        STORAGE_BASE_URL = 's3://s3-datalake-ta-poc/datalake_prapoc/'
+        STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::380536267471:role/SnowflakeOpenCatalogRole'
+      
+        )
+    )
+  ALLOW_WRITES = TRUE;
+
+  DESC EXTERNAL VOLUME SNOWFLAKE_ICEBERG_EXTERNAL_VOLUME
+
+
+
+SELECT SYSTEM$VERIFY_EXTERNAL_VOLUME('SNOWFLAKE_ICEBERG_EXTERNAL_VOLUME');
+
+
+CREATE DATABASE SF_OPEN_CAT_DB
+  LINKED_CATALOG = (
+    CATALOG = 'SNOWFLAKE_OPEN_CATALOG'  
+  )     
+  EXTERNAL_VOLUME = 'SNOWFLAKE_ICEBERG_EXTERNAL_VOLUME';
+
+
+
+
+
+SELECT SYSTEM$CATALOG_LINK_STATUS('');
+
+
+
+
+
+CREATE SCHEMA SF_OPEN_CAT_DB.KRI;
+
+
+CREATE OR REPLACE ICEBERG TABLE "SF_OPEN_CAT_DB"."KRI"."ORDERS" (
+    "ORDER_ID" bigint,
+    "ORDER_NAME" VARCHAR,
+    "ORDER_STATUS" VARCHAR
+)
+    AUTO_REFRESH = TRUE;
+
+
+INSERT INTO "SF_OPEN_CAT_DB"."KRI"."ORDERS" 
+SELECT * from fivetran_glue_db."gov"."account"
+
+
+
+
+
+
+
+SELECT * FROM "SF_OPEN_CAT_DB"."KRI"."ORDERS"
+SF_OPEN_CAT_DB.KRI.ORDERS
+SnowflakeOpenCatalogRole Backup
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": [
+                    "arn:aws:iam::380536267471:root",
+                    "arn:aws:iam::269559394441:user/543j1000-s"
+                ]
+            },
+            "Action": "sts:AssumeRole",
+            "Condition": {
+                "StringEquals": {
+                    "sts:ExternalId": "XW85360_SFCRole=1_rChmhJE/4J2/j/6gDvE6p2obVvA="
+                }
+            }
+        }
+    ]
+}
+
+SELECT * FROM LEADS
+
+INSERT INTO "SF_OPEN_CAT_DB"."KRI".LEADS
+SELECT ORDER_ID, ORDER_STATUS FROM "SF_OPEN_CAT_DB"."KRI".ORDERS
+
+
+SELECT * FROM LEADS 
+SF_OPEN_CAT_DB
+
+
+STORAGE_SERIALIZATION_POLICY 
+
+CREATE OR REPLACE ICEBERG TABLE "SF_OPEN_CAT_DB"."KRI"."QUOTES" (
+    "ORDER_ID" bigint,
+    "ORDER_NAME" VARCHAR,
+    "ORDER_STATUS" VARCHAR
+)
+
+    AUTO_REFRESH = TRUE
+    STORAGE_SERIALIZATION_POLICY = COMPATIBLE;
+
+
+INSERT INTO "SF_OPEN_CAT_DB"."KRI"."QUOTES" 
+SELECT * FROM ORDERS;
+
+
+SELECT * FROM QUOTES
